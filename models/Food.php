@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> caeadeb (Add AJAX food live search feature)
 <?php
 // Model: food menu (table: foods)
 class Food {
@@ -7,6 +11,7 @@ class Food {
         $this->conn = $conn;
     }
 
+<<<<<<< HEAD
     // all food items
     public function all() {
         $result = $this->conn->query("SELECT * FROM foods ORDER BY id");
@@ -60,5 +65,145 @@ class Food {
         $stmt->bind_param("i", $id);
         $stmt->execute();
     }
+=======
+    // Get all food items
+    public function all() {
+        $result = $this->conn->query(
+            "SELECT * FROM foods ORDER BY id"
+        );
+
+        return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    // Get only available food items for customer menu
+    public function available() {
+        $result = $this->conn->query(
+            "SELECT * FROM foods WHERE available = 1 ORDER BY id"
+        );
+
+        return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    // Get a few available food items for home page
+    public function popular($limit) {
+        $stmt = $this->conn->prepare(
+            "SELECT * FROM foods WHERE available = 1 ORDER BY id LIMIT ?"
+        );
+
+        $stmt->bind_param("i", $limit);
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    // Find one food item by ID
+    public function find($id) {
+        $stmt = $this->conn->prepare(
+            "SELECT * FROM foods WHERE id = ?"
+        );
+
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_assoc();
+    }
+
+    // Count all food items
+    public function count() {
+        $result = $this->conn->query(
+            "SELECT COUNT(*) AS total FROM foods"
+        );
+
+        return $result->fetch_assoc()["total"];
+    }
+
+    // Create a new food item
+    public function create($name, $category, $price, $description, $image, $available) {
+        $stmt = $this->conn->prepare(
+            "INSERT INTO foods
+            (food_name, category, price, description, image, available)
+            VALUES (?, ?, ?, ?, ?, ?)"
+        );
+
+        $stmt->bind_param(
+            "ssdssi",
+            $name,
+            $category,
+            $price,
+            $description,
+            $image,
+            $available
+        );
+
+        $stmt->execute();
+    }
+
+    // Update an existing food item
+    public function update($id, $name, $category, $price, $description, $image, $available) {
+        $stmt = $this->conn->prepare(
+            "UPDATE foods
+            SET food_name = ?, category = ?, price = ?,
+            description = ?, image = ?, available = ?
+            WHERE id = ?"
+        );
+
+        $stmt->bind_param(
+            "ssdssii",
+            $name,
+            $category,
+            $price,
+            $description,
+            $image,
+            $available,
+            $id
+        );
+
+        $stmt->execute();
+    }
+
+    // Delete a food item
+    public function delete($id) {
+        $stmt = $this->conn->prepare(
+            "DELETE FROM foods WHERE id = ?"
+        );
+
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+    }
+
+    // Search available food items for AJAX Live Search
+    public function searchAvailable($keyword, $category) {
+
+        $search = "%" . $keyword . "%";
+
+        if ($category == "All") {
+
+            $stmt = $this->conn->prepare(
+                "SELECT * FROM foods
+                WHERE available = 1
+                AND food_name LIKE ?
+                ORDER BY id"
+            );
+
+            $stmt->bind_param("s", $search);
+
+        } else {
+
+            $stmt = $this->conn->prepare(
+                "SELECT * FROM foods
+                WHERE available = 1
+                AND food_name LIKE ?
+                AND category = ?
+                ORDER BY id"
+            );
+
+            $stmt->bind_param("ss", $search, $category);
+        }
+
+        $stmt->execute();
+
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+>>>>>>> caeadeb (Add AJAX food live search feature)
 }
 ?>
